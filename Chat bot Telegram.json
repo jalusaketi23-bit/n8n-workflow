@@ -1,0 +1,165 @@
+{
+  "name": "Tes Memory Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Kamu Adalah Aisten Saya yang Bernama HELLO,"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -96,
+        -16
+      ],
+      "id": "3a8cfc34-3059-45a9-8a4a-cbbe68ed3d62",
+      "name": "AI Agent",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        192
+      ],
+      "id": "df92aa9f-3b0e-422e-be7c-7bd320e230d1",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "IthL3KLZKcn2QW9Q",
+          "name": "akunTraining"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "0978048a-8667-4a4d-855d-12cd7afc94bd",
+      "name": "Telegram Trigger",
+      "webhookId": "e4816af7-409a-4498-8439-22282dbf69c8",
+      "credentials": {
+        "telegramApi": {
+          "id": "WQGLDF7ObPWfkZ0Z",
+          "name": "Akun Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "36465d97-920b-4ea9-bf01-ebb414b8f0d2",
+      "name": "Send a text message",
+      "webhookId": "717daf9a-8eca-41f3-853c-192f83dc1355",
+      "credentials": {
+        "telegramApi": {
+          "id": "WQGLDF7ObPWfkZ0Z",
+          "name": "Akun Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -96,
+        192
+      ],
+      "id": "0467e214-144d-4aaf-b186-58ccb51b0ced",
+      "name": "Simple Memory",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4c65c022-1e67-4a4e-82a0-03c744491b61",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "987288396af0629899e0dce6adef87d831f8ce6f902ad1a50f0637c1ed3b72b7"
+  },
+  "id": "ISYFplBP7ogbLWtj",
+  "tags": []
+}
